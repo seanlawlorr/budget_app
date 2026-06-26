@@ -1,0 +1,2097 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f3f5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>MoneyShift Tracker</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f3f3f5;
+  --bg-soft: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f8f8fa;
+  --text: #131418;
+  --muted: #73767f;
+  --line: #e8e8ee;
+  --primary: #111216;
+  --accent: #7d7f87;
+  --green: #0ea35f;
+  --red: #d85b54;
+  --chip: #f0f1f4;
+  --shadow: 0 16px 34px rgba(18, 18, 25, 0.08);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1116;
+  --bg-soft: #181b22;
+  --panel: #161920;
+  --panel-2: #10131a;
+  --text: #f6f7fb;
+  --muted: #a1a8b5;
+  --line: #262c37;
+  --primary: #ffffff;
+  --accent: #d0d4de;
+  --green: #4dd38f;
+  --red: #ff8880;
+  --chip: #1d212a;
+  --shadow: 0 16px 34px rgba(0, 0, 0, 0.3);
+}
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+input, select, textarea { outline: none; }
+h1, h2, h3, p { margin: 0; }
+.hidden, .hidden-block { display: none !important; }
+.collapsed { display: none !important; }
+
+.app-shell {
+  width: min(100%, 430px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
+}
+
+.view { display: none; animation: rise .18s ease; }
+.view.active { display: block; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.topbar, .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.topbar { margin-bottom: 18px; }
+.page-header { margin-bottom: 18px; }
+.page-head-copy { flex: 1; text-align: center; }
+.page-head-spacer { width: 40px; }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.icon-btn.light.small { width: 34px; height: 34px; border-radius: 12px; box-shadow: none; }
+.avatar-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6d8bb, #d3a585);
+  color: #362514;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.avatar-circle.big { width: 62px; height: 62px; font-size: 1.3rem; }
+
+.welcome-block { margin-bottom: 14px; }
+.tiny-muted {
+  color: var(--muted);
+  font-size: .78rem;
+  margin-bottom: 4px;
+}
+h1 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.balance-hero {
+  margin-top: 8px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.soft-muted { color: var(--muted); font-size: .82rem; }
+.card-kicker {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.shadow-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+.panel {
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.panel-head.wrap { flex-wrap: wrap; }
+
+.wallet-card {
+  background: linear-gradient(145deg, #1b1c22, #0f1015);
+  color: #ffffff;
+  padding: 18px;
+  min-height: 152px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.wallet-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -24px -56px auto;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+.wallet-chip {
+  width: 34px;
+  height: 22px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #d2d5dd, #9ea3af);
+  margin-bottom: 18px;
+}
+.wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+.wallet-top-row { margin-bottom: 22px; }
+.wallet-amount {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.wallet-mini { color: rgba(255,255,255,.75); font-size: .78rem; }
+.wallet-meta-row > div { min-width: 0; }
+.wallet-label {
+  display: block;
+  color: rgba(255,255,255,.64);
+  font-size: .7rem;
+  margin-bottom: 5px;
+}
+.wallet-meta-row strong { font-size: .92rem; }
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.stat-card strong {
+  display: block;
+  font-size: 1.25rem;
+  margin: 2px 0 5px;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--chip);
+  border-radius: 999px;
+}
+.big-segment { margin-bottom: 14px; }
+.seg-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+}
+.seg-btn.active {
+  background: var(--primary);
+  color: var(--bg-soft);
+}
+:root[data-theme="dark"] .seg-btn.active { color: #111; background: #fff; }
+.small-segment .seg-btn { padding: 7px 10px; font-size: .84rem; }
+
+canvas { width: 100%; display: block; }
+
+.text-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.list-stack { display: grid; gap: 10px; }
+.empty-state { color: var(--muted); }
+.entry-card, .shift-card-wrap {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  border-radius: 20px;
+  padding: 12px;
+}
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.entry-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.category-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+}
+.entry-title { font-weight: 700; margin-bottom: 3px; }
+.entry-sub { color: var(--muted); font-size: .78rem; }
+.entry-right { text-align: right; }
+.entry-amount { font-weight: 800; font-size: 1rem; }
+.entry-amount.income { color: var(--green); }
+.entry-amount.expense { color: var(--red); }
+.inline-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.inline-actions button, .mini-action {
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text);
+  padding: 8px 11px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.mini-action.danger { color: var(--red); }
+.mini-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--muted);
+  padding: 7px 10px;
+  font-size: .76rem;
+  font-weight: 700;
+}
+.status-done { color: var(--green); }
+.status-upcoming { color: var(--text); }
+
+.form-panel { padding: 16px; }
+.form-grid { display: grid; gap: 12px; }
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 700;
+}
+input, select, textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 16px;
+  padding: 12px 13px;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--muted); }
+textarea { resize: vertical; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.toggle-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-2);
+}
+.toggle-line input { width: auto; accent-color: var(--primary); }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.primary-btn, .secondary-btn, .danger-btn {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-weight: 700;
+}
+.primary-btn {
+  background: var(--primary);
+  color: var(--bg-soft);
+  flex: 1;
+}
+:root[data-theme="dark"] .primary-btn { color: #111; background: #fff; }
+.secondary-btn {
+  background: var(--chip);
+  color: var(--text);
+  flex: 1;
+}
+.secondary-btn.compact { flex: 0 0 auto; padding-inline: 16px; }
+.danger-btn {
+  background: #fdecec;
+  color: #b74545;
+}
+:root[data-theme="dark"] .danger-btn { background: #3a1c1c; color: #ff9c9c; }
+.full { width: 100%; }
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filters select, .filters input { min-width: 128px; }
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mini-summary {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+}
+.mini-summary strong { display: block; margin-top: 5px; }
+
+.schedule-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.summary-pill-box {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+}
+.summary-label {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+  margin-bottom: 5px;
+}
+.summary-pill-box strong { display: block; font-size: 1.1rem; margin-bottom: 3px; }
+
+.calendar-panel { padding: 16px; }
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.calendar-weekdays, .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.calendar-weekdays {
+  color: var(--muted);
+  font-size: .75rem;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.calendar-grid button {
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-2);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  position: relative;
+  font-weight: 700;
+}
+.calendar-grid button.outside { color: var(--muted); opacity: .55; }
+.calendar-grid button.has-shifts::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.calendar-grid button.selected {
+  background: var(--primary);
+  color: var(--bg-soft);
+  border-color: var(--primary);
+}
+:root[data-theme="dark"] .calendar-grid button.selected { color: #111; background: #fff; }
+.calendar-grid button.today {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
+.day-shift-card {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+.day-shift-date {
+  text-align: center;
+  border-right: 1px solid var(--line);
+  padding-right: 10px;
+}
+.day-shift-date .num { font-size: 1.6rem; font-weight: 800; }
+.day-shift-date .day, .day-shift-date .month { color: var(--muted); font-size: .74rem; }
+.day-shift-main .time { font-weight: 800; margin-bottom: 3px; }
+.day-shift-main .role { font-weight: 700; margin-bottom: 3px; }
+.day-shift-side { text-align: right; display: grid; gap: 8px; justify-items: end; }
+
+.profile-card .profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.button-stack { display: grid; gap: 10px; }
+.file-button {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 402px);
+  background: rgba(255,255,255,.92);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+:root[data-theme="dark"] .bottom-nav { background: rgba(22,25,32,.92); }
+.nav-btn {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--muted);
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+}
+.nav-btn.active {
+  background: var(--primary);
+  color: var(--bg-soft);
+}
+:root[data-theme="dark"] .nav-btn.active { color: #111; background: #fff; }
+.nav-icon { font-size: 1rem; }
+.nav-btn span:last-child { font-size: .72rem; font-weight: 700; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--primary);
+  color: var(--bg-soft);
+  border-radius: 999px;
+  padding: 12px 16px;
+  max-width: calc(100% - 30px);
+  text-align: center;
+  transition: .18s ease;
+  box-shadow: var(--shadow);
+}
+:root[data-theme="dark"] .toast { color: #111; background: #fff; }
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 390px) {
+  .app-shell { padding-left: 12px; padding-right: 12px; }
+  .stat-row, .schedule-summary, .insight-grid, .two-col { grid-template-columns: 1fr; }
+  .wallet-meta-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .day-shift-card { grid-template-columns: 54px 1fr; }
+  .day-shift-side { grid-column: 1 / -1; justify-items: start; text-align: left; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main>
+      <section id="dashboard" class="view active" aria-labelledby="dashboardTitle">
+        <header class="topbar">
+          <button id="homeMenuBtn" class="icon-btn" type="button" aria-label="Open settings">☰</button>
+          <div class="topbar-profile">
+            <div class="avatar-circle" id="avatarInitial">A</div>
+          </div>
+        </header>
+
+        <div class="welcome-block">
+          <p class="tiny-muted" id="greetingText">Good morning</p>
+          <h1 id="dashboardTitle"><span id="profileNameDisplay">My Wallet</span></h1>
+          <p class="balance-hero" id="balanceValue">€0.00</p>
+        </div>
+
+        <article class="wallet-card shadow-card">
+          <div class="wallet-chip"></div>
+          <div class="wallet-row wallet-top-row">
+            <span class="wallet-amount" id="walletBalanceShort">€0.00</span>
+            <span class="wallet-mini" id="monthlyGoalDisplay">Goal €4,000</span>
+          </div>
+          <div class="wallet-row wallet-meta-row">
+            <div>
+              <span class="wallet-label">Income</span>
+              <strong id="incomeValue">€0.00</strong>
+            </div>
+            <div>
+              <span class="wallet-label">Spent</span>
+              <strong id="expenseValue">€0.00</strong>
+            </div>
+            <div>
+              <span class="wallet-label">Payday</span>
+              <strong id="paydayDisplay">Fri</strong>
+            </div>
+          </div>
+        </article>
+
+        <div class="stat-row">
+          <article class="stat-card shadow-card">
+            <p class="card-kicker">Payday Summary</p>
+            <strong id="nextPayAmount">€0.00</strong>
+            <span id="nextPayDate" class="soft-muted">No done paid shifts yet</span>
+          </article>
+          <article class="stat-card shadow-card">
+            <p class="card-kicker">Monthly Goal</p>
+            <strong id="goalPercent">0%</strong>
+            <span id="goalFoot" class="soft-muted">0 of 0</span>
+          </article>
+        </div>
+
+        <article class="panel shadow-card">
+          <div class="panel-head">
+            <div>
+              <p class="card-kicker">Overview</p>
+              <h2>Weekly vs Monthly</h2>
+            </div>
+            <div class="segmented small-segment">
+              <button id="chartModeWeek" class="seg-btn active" type="button">Week</button>
+              <button id="chartModeMonth" class="seg-btn" type="button">Month</button>
+            </div>
+          </div>
+          <canvas id="overviewChart" height="180" aria-label="Overview chart"></canvas>
+        </article>
+
+        <article class="panel shadow-card">
+          <div class="panel-head">
+            <div>
+              <p class="card-kicker">Money Tracker</p>
+              <h2>Recent Activity</h2>
+            </div>
+            <button id="viewAllTransactionsBtn" class="text-btn" type="button">View All</button>
+          </div>
+          <div id="homeEntryList" class="list-stack empty-state">No transactions yet.</div>
+        </article>
+
+        <article class="panel shadow-card">
+          <div class="panel-head">
+            <div>
+              <p class="card-kicker">Shifts</p>
+              <h2>Coming Up</h2>
+            </div>
+            <button id="goToShiftsBtn" class="text-btn" type="button">See Calendar</button>
+          </div>
+          <div id="homeShiftPreview" class="list-stack empty-state">No upcoming shifts yet.</div>
+        </article>
+      </section>
+
+      <section id="money" class="view" aria-labelledby="moneyTitle">
+        <header class="page-header">
+          <button id="moneyBackHome" class="icon-btn light" type="button" aria-label="Back home">‹</button>
+          <div class="page-head-copy">
+            <p class="tiny-muted">Financial Activity</p>
+            <h2 id="moneyTitle">Transactions</h2>
+          </div>
+          <button id="toggleMoneyFormBtn" class="icon-btn light" type="button" aria-label="Add transaction">＋</button>
+        </header>
+
+        <div class="segmented big-segment">
+          <button class="seg-btn active" id="moneyTabExpenses" type="button">Transactions</button>
+          <button class="seg-btn" id="moneyTabInsights" type="button">Insights</button>
+        </div>
+
+        <form id="moneyForm" class="panel shadow-card form-panel collapsed" autocomplete="off">
+          <input type="hidden" id="entryId" />
+          <div class="form-grid">
+            <label>
+              Title
+              <input id="entryTitle" type="text" placeholder="Work pay, groceries, coffee" required maxlength="60" />
+            </label>
+            <div class="two-col">
+              <label>
+                Type
+                <select id="entryType" required>
+                  <option value="income">Money made</option>
+                  <option value="expense">Money spent</option>
+                </select>
+              </label>
+              <label>
+                Amount
+                <input id="entryAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required />
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Category
+                <input id="entryCategory" type="text" placeholder="Work, Food, Travel" maxlength="40" />
+              </label>
+              <label>
+                Date
+                <input id="entryDate" type="date" required />
+              </label>
+            </div>
+            <label>
+              Note
+              <textarea id="entryNote" rows="3" placeholder="Optional note" maxlength="240"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" id="entrySaveBtn">Save Entry</button>
+            <button class="secondary-btn hidden" type="button" id="entryCancelBtn">Cancel Edit</button>
+          </div>
+        </form>
+
+        <article id="moneyTransactionsPanel" class="panel shadow-card">
+          <div class="panel-head wrap">
+            <div>
+              <p class="card-kicker">History</p>
+              <h2>All Transactions</h2>
+            </div>
+            <div class="filters">
+              <select id="filterType" aria-label="Filter type">
+                <option value="all">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Spending</option>
+              </select>
+              <input id="filterMonth" type="month" aria-label="Filter month" />
+            </div>
+          </div>
+          <div id="entryList" class="list-stack empty-state">No entries yet.</div>
+        </article>
+
+        <article id="moneyInsightsPanel" class="panel shadow-card hidden-block">
+          <div class="panel-head">
+            <div>
+              <p class="card-kicker">Insights</p>
+              <h2>Weekly vs Monthly</h2>
+            </div>
+          </div>
+          <canvas id="moneyInsightsChart" height="210" aria-label="Money insights chart"></canvas>
+          <div class="insight-grid">
+            <div class="mini-summary">
+              <span class="soft-muted">This Week In</span>
+              <strong id="weekIncomeValue">€0.00</strong>
+            </div>
+            <div class="mini-summary">
+              <span class="soft-muted">This Week Out</span>
+              <strong id="weekExpenseValue">€0.00</strong>
+            </div>
+            <div class="mini-summary">
+              <span class="soft-muted">This Month In</span>
+              <strong id="monthIncomeValue">€0.00</strong>
+            </div>
+            <div class="mini-summary">
+              <span class="soft-muted">This Month Out</span>
+              <strong id="monthExpenseValue">€0.00</strong>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="shifts" class="view" aria-labelledby="shiftsTitle">
+        <header class="page-header">
+          <button id="shiftBackHome" class="icon-btn light" type="button" aria-label="Back home">‹</button>
+          <div class="page-head-copy">
+            <p class="tiny-muted">Work Calendar</p>
+            <h2 id="shiftsTitle">Shifts</h2>
+          </div>
+          <button id="toggleShiftFormBtn" class="icon-btn light" type="button" aria-label="Add shift">＋</button>
+        </header>
+
+        <article class="panel shadow-card schedule-summary">
+          <div class="summary-pill-box">
+            <span class="summary-label">Total Hours</span>
+            <strong id="weekHoursValue">0h 0m</strong>
+            <span class="soft-muted">This week</span>
+          </div>
+          <div class="summary-pill-box">
+            <span class="summary-label">Estimated Pay</span>
+            <strong id="weekPayValue">€0.00</strong>
+            <span class="soft-muted">This week</span>
+          </div>
+        </article>
+
+        <article class="panel shadow-card calendar-panel">
+          <div class="calendar-head">
+            <button id="prevMonthBtn" class="icon-btn light small" type="button">‹</button>
+            <h3 id="calendarMonthLabel">Month</h3>
+            <button id="nextMonthBtn" class="icon-btn light small" type="button">›</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+        </article>
+
+        <article class="panel shadow-card">
+          <div class="panel-head wrap">
+            <div>
+              <p class="card-kicker">Selected Date</p>
+              <h2 id="selectedDayLabel">Today</h2>
+            </div>
+            <button id="todayCalendarBtn" class="secondary-btn compact" type="button">Today</button>
+          </div>
+          <div id="selectedDayShifts" class="list-stack empty-state">No shifts on this date.</div>
+        </article>
+
+        <form id="shiftForm" class="panel shadow-card form-panel collapsed" autocomplete="off">
+          <input type="hidden" id="shiftId" />
+          <div class="form-grid">
+            <label>
+              Shift title
+              <input id="shiftTitle" type="text" placeholder="Store Associate, Bar Shift" required maxlength="60" />
+            </label>
+            <label>
+              Location
+              <input id="shiftLocation" type="text" placeholder="Optional" maxlength="80" />
+            </label>
+            <div class="two-col">
+              <label>
+                Start
+                <input id="shiftStart" type="datetime-local" required />
+              </label>
+              <label>
+                Finish
+                <input id="shiftEnd" type="datetime-local" required />
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Hourly rate
+                <input id="shiftRate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+              </label>
+              <label class="toggle-line">
+                <input id="shiftDone" type="checkbox" />
+                <span>Shift done</span>
+              </label>
+            </div>
+            <label>
+              Note
+              <textarea id="shiftNote" rows="3" placeholder="Optional note" maxlength="240"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="primary-btn" type="submit" id="shiftSaveBtn">Save Shift</button>
+            <button class="secondary-btn hidden" type="button" id="shiftCancelBtn">Cancel Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="profile" class="view" aria-labelledby="profileTitle">
+        <header class="page-header">
+          <button id="profileBackHome" class="icon-btn light" type="button" aria-label="Back home">‹</button>
+          <div class="page-head-copy">
+            <p class="tiny-muted">Personal Settings</p>
+            <h2 id="profileTitle">Profile</h2>
+          </div>
+          <div class="page-head-spacer"></div>
+        </header>
+
+        <article class="panel shadow-card profile-card">
+          <div class="profile-top">
+            <div class="avatar-circle big" id="profileAvatarBig">A</div>
+            <div>
+              <h2 id="profileHeaderName">My Wallet</h2>
+              <p class="soft-muted">Private on this phone</p>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>
+              Your name
+              <input id="profileNameInput" type="text" placeholder="Your name" maxlength="40" />
+            </label>
+            <div class="two-col">
+              <label>
+                Currency
+                <select id="currencySelect">
+                  <option value="EUR">Euro (€)</option>
+                  <option value="GBP">Pound (£)</option>
+                  <option value="USD">US Dollar ($)</option>
+                  <option value="THB">Thai Baht (฿)</option>
+                  <option value="SGD">Singapore Dollar (S$)</option>
+                  <option value="AUD">Australian Dollar (A$)</option>
+                  <option value="CAD">Canadian Dollar (C$)</option>
+                </select>
+              </label>
+              <label>
+                Theme
+                <select id="themeSelect">
+                  <option value="light">Light</option>
+                  <option value="auto">Auto</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+            </div>
+            <div class="two-col">
+              <label>
+                Monthly goal
+                <input id="goalInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="4000" />
+              </label>
+              <label>
+                Default payday
+                <select id="paydaySelect">
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+              </label>
+            </div>
+            <button class="primary-btn" type="button" id="saveProfileBtn">Save Profile</button>
+          </div>
+        </article>
+
+        <article class="panel shadow-card">
+          <div class="panel-head">
+            <div>
+              <p class="card-kicker">Backup</p>
+              <h2>Export & Import</h2>
+            </div>
+          </div>
+          <div class="button-stack">
+            <button class="secondary-btn full" type="button" id="exportBtn">Export Backup</button>
+            <label class="secondary-btn full file-button">
+              Import Backup
+              <input type="file" id="importFile" accept="application/json" />
+            </label>
+            <button class="danger-btn full" type="button" id="clearBtn">Clear All Data</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="dashboard" type="button"><span class="nav-icon">⌂</span><span>Home</span></button>
+      <button class="nav-btn" data-view="money" type="button"><span class="nav-icon">◔</span><span>Activity</span></button>
+      <button class="nav-btn" data-view="shifts" type="button"><span class="nav-icon">▦</span><span>Shifts</span></button>
+      <button class="nav-btn" data-view="profile" type="button"><span class="nav-icon">◉</span><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'moneyShiftTracker.iphone.v1';
+  const LEGACY_KEYS = ['moneyShiftTracker.v2', 'moneyShiftTracker.v1'];
+  const $ = (id) => document.getElementById(id);
+
+  const state = loadState();
+  let activeView = 'dashboard';
+  let homeChartMode = 'week';
+  let moneyTab = 'transactions';
+  let monthCursor = firstOfMonth(new Date());
+  let selectedDate = isoDate(new Date());
+  let deferredInstallPrompt = null;
+
+  const els = {
+    greetingText: $('greetingText'),
+    avatarInitial: $('avatarInitial'),
+    profileNameDisplay: $('profileNameDisplay'),
+    balanceValue: $('balanceValue'),
+    walletBalanceShort: $('walletBalanceShort'),
+    monthlyGoalDisplay: $('monthlyGoalDisplay'),
+    incomeValue: $('incomeValue'),
+    expenseValue: $('expenseValue'),
+    paydayDisplay: $('paydayDisplay'),
+    nextPayAmount: $('nextPayAmount'),
+    nextPayDate: $('nextPayDate'),
+    goalPercent: $('goalPercent'),
+    goalFoot: $('goalFoot'),
+    overviewChart: $('overviewChart'),
+    homeEntryList: $('homeEntryList'),
+    homeShiftPreview: $('homeShiftPreview'),
+    viewAllTransactionsBtn: $('viewAllTransactionsBtn'),
+    goToShiftsBtn: $('goToShiftsBtn'),
+    chartModeWeek: $('chartModeWeek'),
+    chartModeMonth: $('chartModeMonth'),
+    homeMenuBtn: $('homeMenuBtn'),
+
+    moneyBackHome: $('moneyBackHome'),
+    moneyTabExpenses: $('moneyTabExpenses'),
+    moneyTabInsights: $('moneyTabInsights'),
+    toggleMoneyFormBtn: $('toggleMoneyFormBtn'),
+    moneyForm: $('moneyForm'),
+    entryId: $('entryId'),
+    entryTitle: $('entryTitle'),
+    entryType: $('entryType'),
+    entryAmount: $('entryAmount'),
+    entryCategory: $('entryCategory'),
+    entryDate: $('entryDate'),
+    entryNote: $('entryNote'),
+    entrySaveBtn: $('entrySaveBtn'),
+    entryCancelBtn: $('entryCancelBtn'),
+    filterType: $('filterType'),
+    filterMonth: $('filterMonth'),
+    moneyTransactionsPanel: $('moneyTransactionsPanel'),
+    moneyInsightsPanel: $('moneyInsightsPanel'),
+    entryList: $('entryList'),
+    moneyInsightsChart: $('moneyInsightsChart'),
+    weekIncomeValue: $('weekIncomeValue'),
+    weekExpenseValue: $('weekExpenseValue'),
+    monthIncomeValue: $('monthIncomeValue'),
+    monthExpenseValue: $('monthExpenseValue'),
+
+    shiftBackHome: $('shiftBackHome'),
+    toggleShiftFormBtn: $('toggleShiftFormBtn'),
+    weekHoursValue: $('weekHoursValue'),
+    weekPayValue: $('weekPayValue'),
+    calendarMonthLabel: $('calendarMonthLabel'),
+    prevMonthBtn: $('prevMonthBtn'),
+    nextMonthBtn: $('nextMonthBtn'),
+    todayCalendarBtn: $('todayCalendarBtn'),
+    calendarGrid: $('calendarGrid'),
+    selectedDayLabel: $('selectedDayLabel'),
+    selectedDayShifts: $('selectedDayShifts'),
+    shiftForm: $('shiftForm'),
+    shiftId: $('shiftId'),
+    shiftTitle: $('shiftTitle'),
+    shiftLocation: $('shiftLocation'),
+    shiftStart: $('shiftStart'),
+    shiftEnd: $('shiftEnd'),
+    shiftRate: $('shiftRate'),
+    shiftDone: $('shiftDone'),
+    shiftNote: $('shiftNote'),
+    shiftSaveBtn: $('shiftSaveBtn'),
+    shiftCancelBtn: $('shiftCancelBtn'),
+
+    profileBackHome: $('profileBackHome'),
+    profileAvatarBig: $('profileAvatarBig'),
+    profileHeaderName: $('profileHeaderName'),
+    profileNameInput: $('profileNameInput'),
+    currencySelect: $('currencySelect'),
+    themeSelect: $('themeSelect'),
+    goalInput: $('goalInput'),
+    paydaySelect: $('paydaySelect'),
+    saveProfileBtn: $('saveProfileBtn'),
+
+    exportBtn: $('exportBtn'),
+    importFile: $('importFile'),
+    clearBtn: $('clearBtn'),
+    toast: $('toast')
+  };
+
+  init();
+
+  function init() {
+    setDefaultDates();
+    applyTheme();
+    bindEvents();
+    renderAll();
+    // Single-file version: service worker disabled.
+    // registerServiceWorker();
+    setGreeting();
+  }
+
+  function loadState() {
+    const fallback = {
+      settings: {
+        currency: 'EUR',
+        theme: 'light',
+        monthlyGoal: 4000,
+        profileName: 'My Wallet',
+        payday: 'Friday'
+      },
+      entries: [],
+      shifts: []
+    };
+
+    try {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_KEYS) {
+          raw = localStorage.getItem(key);
+          if (raw) break;
+        }
+      }
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        settings: { ...fallback.settings, ...(parsed.settings || {}) },
+        entries: Array.isArray(parsed.entries) ? parsed.entries : [],
+        shifts: Array.isArray(parsed.shifts) ? parsed.shifts : []
+      };
+    } catch (error) {
+      console.error(error);
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+    });
+  }
+
+  function bindEvents() {
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => showView(btn.dataset.view));
+    });
+
+    els.homeMenuBtn.addEventListener('click', () => showView('profile'));
+    els.viewAllTransactionsBtn.addEventListener('click', () => showView('money'));
+    els.goToShiftsBtn.addEventListener('click', () => showView('shifts'));
+
+    els.chartModeWeek.addEventListener('click', () => {
+      homeChartMode = 'week';
+      renderDashboard();
+    });
+    els.chartModeMonth.addEventListener('click', () => {
+      homeChartMode = 'month';
+      renderDashboard();
+    });
+
+    els.moneyBackHome.addEventListener('click', () => showView('dashboard'));
+    els.moneyTabExpenses.addEventListener('click', () => switchMoneyTab('transactions'));
+    els.moneyTabInsights.addEventListener('click', () => switchMoneyTab('insights'));
+    els.toggleMoneyFormBtn.addEventListener('click', () => toggleForm(els.moneyForm));
+    els.moneyForm.addEventListener('submit', saveEntryFromForm);
+    els.entryCancelBtn.addEventListener('click', clearEntryForm);
+    els.filterType.addEventListener('change', renderMoneyView);
+    els.filterMonth.addEventListener('change', renderMoneyView);
+
+    els.shiftBackHome.addEventListener('click', () => showView('dashboard'));
+    els.toggleShiftFormBtn.addEventListener('click', () => toggleForm(els.shiftForm));
+    els.shiftForm.addEventListener('submit', saveShiftFromForm);
+    els.shiftCancelBtn.addEventListener('click', clearShiftForm);
+    els.prevMonthBtn.addEventListener('click', () => {
+      monthCursor = addMonths(monthCursor, -1);
+      renderShiftsView();
+    });
+    els.nextMonthBtn.addEventListener('click', () => {
+      monthCursor = addMonths(monthCursor, 1);
+      renderShiftsView();
+    });
+    els.todayCalendarBtn.addEventListener('click', () => {
+      monthCursor = firstOfMonth(new Date());
+      selectedDate = isoDate(new Date());
+      renderShiftsView();
+    });
+
+    els.profileBackHome.addEventListener('click', () => showView('dashboard'));
+    els.saveProfileBtn.addEventListener('click', saveProfile);
+    els.currencySelect.addEventListener('change', saveProfile);
+    els.themeSelect.addEventListener('change', saveProfile);
+    els.goalInput.addEventListener('change', saveProfile);
+    els.paydaySelect.addEventListener('change', saveProfile);
+    els.profileNameInput.addEventListener('change', saveProfile);
+
+    els.exportBtn.addEventListener('click', exportBackup);
+    els.importFile.addEventListener('change', importBackup);
+    els.clearBtn.addEventListener('click', clearAllData);
+  }
+
+  function setGreeting() {
+    const hour = new Date().getHours();
+    let greeting = 'Good morning';
+    if (hour >= 12 && hour < 18) greeting = 'Good afternoon';
+    if (hour >= 18 || hour < 5) greeting = 'Good evening';
+    els.greetingText.textContent = greeting;
+  }
+
+  function setDefaultDates() {
+    const today = new Date();
+    els.entryDate.value = isoDate(today);
+    els.filterMonth.value = isoMonth(today);
+    const start = new Date();
+    start.setMinutes(0, 0, 0);
+    els.shiftStart.value = toDateTimeLocal(start);
+    els.shiftEnd.value = toDateTimeLocal(new Date(start.getTime() + 4 * 3600000));
+  }
+
+  function applyTheme() {
+    els.currencySelect.value = state.settings.currency;
+    els.themeSelect.value = state.settings.theme;
+    els.goalInput.value = state.settings.monthlyGoal;
+    els.profileNameInput.value = state.settings.profileName;
+    els.paydaySelect.value = state.settings.payday;
+    const name = state.settings.profileName || 'My Wallet';
+    const initial = name.trim().charAt(0).toUpperCase() || 'A';
+    els.avatarInitial.textContent = initial;
+    els.profileAvatarBig.textContent = initial;
+    els.profileNameDisplay.textContent = name;
+    els.profileHeaderName.textContent = name;
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = state.settings.theme === 'dark' || (state.settings.theme === 'auto' && prefersDark);
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  }
+
+  function saveProfile() {
+    state.settings.profileName = (els.profileNameInput.value || 'My Wallet').trim() || 'My Wallet';
+    state.settings.currency = els.currencySelect.value;
+    state.settings.theme = els.themeSelect.value;
+    state.settings.payday = els.paydaySelect.value;
+    const goal = Number(els.goalInput.value || 0);
+    state.settings.monthlyGoal = Number.isFinite(goal) && goal >= 0 ? roundMoney(goal) : 0;
+    saveState();
+    applyTheme();
+    renderAll();
+    toast('Profile updated.');
+  }
+
+  function showView(view) {
+    activeView = view;
+    document.querySelectorAll('.view').forEach((section) => section.classList.toggle('active', section.id === view));
+    document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
+    if (view === 'dashboard') renderDashboard();
+    if (view === 'money') renderMoneyView();
+    if (view === 'shifts') renderShiftsView();
+    if (view === 'profile') renderProfileView();
+  }
+
+  function renderAll() {
+    applyTheme();
+    renderDashboard();
+    renderMoneyView();
+    renderShiftsView();
+    renderProfileView();
+  }
+
+  function renderDashboard() {
+    setSegmentActive(els.chartModeWeek, homeChartMode === 'week');
+    setSegmentActive(els.chartModeMonth, homeChartMode === 'month');
+
+    const totals = getMoneyTotals();
+    els.balanceValue.textContent = money(totals.balance);
+    els.walletBalanceShort.textContent = money(totals.balance);
+    els.monthlyGoalDisplay.textContent = `Goal ${money(state.settings.monthlyGoal)}`;
+    els.incomeValue.textContent = money(totals.monthIncome);
+    els.expenseValue.textContent = money(totals.monthExpense);
+    els.paydayDisplay.textContent = shortDay(state.settings.payday);
+
+    const goal = Number(state.settings.monthlyGoal || 0);
+    const progress = goal > 0 ? Math.min(100, (totals.monthIncome / goal) * 100) : 0;
+    els.goalPercent.textContent = `${Math.round(progress)}%`;
+    els.goalFoot.textContent = `${money(totals.monthIncome)} of ${money(goal)}`;
+
+    const paydaySummary = getPaydaySummary();
+    els.nextPayAmount.textContent = money(paydaySummary.amount);
+    els.nextPayDate.textContent = paydaySummary.label;
+
+    renderHomeEntries();
+    renderHomeShiftPreview();
+    renderOverviewChart();
+  }
+
+  function renderMoneyView() {
+    switchMoneyTab(moneyTab, true);
+    renderEntries();
+    renderMoneyInsights();
+  }
+
+  function renderShiftsView() {
+    renderWeekSummary();
+    renderCalendar();
+    renderSelectedDayShifts();
+  }
+
+  function renderProfileView() {
+    applyTheme();
+  }
+
+  function switchMoneyTab(tab, silent = false) {
+    moneyTab = tab;
+    setSegmentActive(els.moneyTabExpenses, tab === 'transactions');
+    setSegmentActive(els.moneyTabInsights, tab === 'insights');
+    els.moneyTransactionsPanel.classList.toggle('hidden-block', tab !== 'transactions');
+    els.moneyInsightsPanel.classList.toggle('hidden-block', tab !== 'insights');
+    if (!silent) renderMoneyView();
+  }
+
+  function setSegmentActive(el, active) {
+    el.classList.toggle('active', active);
+  }
+
+  function renderHomeEntries() {
+    const entries = sortedEntries().slice(0, 4);
+    if (!entries.length) {
+      els.homeEntryList.className = 'list-stack empty-state';
+      els.homeEntryList.textContent = 'No transactions yet.';
+      return;
+    }
+    els.homeEntryList.className = 'list-stack';
+    els.homeEntryList.innerHTML = entries.map((entry) => entryCardHtml(entry, true)).join('');
+  }
+
+  function renderHomeShiftPreview() {
+    const upcoming = [...state.shifts]
+      .filter((shift) => new Date(shift.start) >= startOfToday())
+      .sort((a, b) => new Date(a.start) - new Date(b.start))
+      .slice(0, 3);
+    if (!upcoming.length) {
+      els.homeShiftPreview.className = 'list-stack empty-state';
+      els.homeShiftPreview.textContent = 'No upcoming shifts yet.';
+      return;
+    }
+    els.homeShiftPreview.className = 'list-stack';
+    els.homeShiftPreview.innerHTML = upcoming.map((shift) => smallShiftPreviewHtml(shift)).join('');
+  }
+
+  function renderEntries() {
+    let entries = sortedEntries();
+    const type = els.filterType.value;
+    const month = els.filterMonth.value;
+    if (type !== 'all') entries = entries.filter((entry) => entry.type === type);
+    if (month) entries = entries.filter((entry) => entry.date && entry.date.slice(0, 7) === month);
+
+    if (!entries.length) {
+      els.entryList.className = 'list-stack empty-state';
+      els.entryList.textContent = 'No entries match this filter.';
+      return;
+    }
+
+    els.entryList.className = 'list-stack';
+    els.entryList.innerHTML = entries.map((entry) => entryCardHtml(entry, false)).join('');
+    els.entryList.querySelectorAll('[data-entry-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const { id, entryAction } = button.dataset;
+        if (entryAction === 'edit') editEntry(id);
+        if (entryAction === 'delete') deleteEntry(id);
+      });
+    });
+  }
+
+  function renderMoneyInsights() {
+    const totals = getMoneyTotals();
+    els.weekIncomeValue.textContent = money(totals.weekIncome);
+    els.weekExpenseValue.textContent = money(totals.weekExpense);
+    els.monthIncomeValue.textContent = money(totals.monthIncome);
+    els.monthExpenseValue.textContent = money(totals.monthExpense);
+
+    const weeks = lastNWeeks(6);
+    const labels = weeks.map((w) => w.label);
+    const incomeData = weeks.map((w) => sum(entriesForRange(w.start, w.end).filter((e) => e.type === 'income').map((e) => Number(e.amount))));
+    const expenseData = weeks.map((w) => sum(entriesForRange(w.start, w.end).filter((e) => e.type === 'expense').map((e) => Number(e.amount))));
+    drawChart(els.moneyInsightsChart, { labels, datasets: [incomeData, expenseData], colors: ['#0ea35f', '#d85b54'] });
+  }
+
+  function renderWeekSummary() {
+    const start = startOfWeek(new Date(`${selectedDate}T12:00:00`));
+    const end = addDays(start, 7);
+    const shifts = state.shifts.filter((shift) => {
+      const d = new Date(shift.start);
+      return d >= start && d < end;
+    });
+    const hours = sum(shifts.map(shiftHours));
+    const pay = sum(shifts.map((shift) => shiftHours(shift) * Number(shift.rate || 0)));
+    els.weekHoursValue.textContent = formatHours(hours);
+    els.weekPayValue.textContent = money(pay);
+  }
+
+  function renderCalendar() {
+    els.calendarMonthLabel.textContent = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(monthCursor);
+    const gridDates = monthGridDates(monthCursor);
+    const selected = selectedDate;
+    const todayKey = isoDate(new Date());
+
+    els.calendarGrid.innerHTML = gridDates.map((date) => {
+      const key = isoDate(date);
+      const inMonth = date.getMonth() === monthCursor.getMonth();
+      const hasShifts = state.shifts.some((shift) => isoDate(new Date(shift.start)) === key);
+      const classes = [
+        !inMonth ? 'outside' : '',
+        hasShifts ? 'has-shifts' : '',
+        key === selected ? 'selected' : '',
+        key === todayKey ? 'today' : ''
+      ].filter(Boolean).join(' ');
+      return `<button type="button" class="${classes}" data-date="${key}">${date.getDate()}</button>`;
+    }).join('');
+
+    els.calendarGrid.querySelectorAll('button[data-date]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedDate = btn.dataset.date;
+        renderShiftsView();
+      });
+    });
+  }
+
+  function renderSelectedDayShifts() {
+    const dateObj = new Date(`${selectedDate}T12:00:00`);
+    els.selectedDayLabel.textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' }).format(dateObj);
+    const shifts = state.shifts
+      .filter((shift) => isoDate(new Date(shift.start)) === selectedDate)
+      .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    if (!shifts.length) {
+      els.selectedDayShifts.className = 'list-stack empty-state';
+      els.selectedDayShifts.textContent = 'No shifts on this date.';
+      return;
+    }
+
+    els.selectedDayShifts.className = 'list-stack';
+    els.selectedDayShifts.innerHTML = shifts.map((shift) => selectedDayShiftHtml(shift)).join('');
+    els.selectedDayShifts.querySelectorAll('[data-shift-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const { id, shiftAction } = button.dataset;
+        if (shiftAction === 'edit') editShift(id);
+        if (shiftAction === 'delete') deleteShift(id);
+        if (shiftAction === 'toggle') toggleShift(id);
+        if (shiftAction === 'pay') createIncomeFromShift(id);
+      });
+    });
+  }
+
+  function renderOverviewChart() {
+    if (homeChartMode === 'week') {
+      const days = lastNDays(7);
+      const labels = days.map((d) => d.label);
+      const income = days.map((d) => sum(entriesForDay(d.key).filter((e) => e.type === 'income').map((e) => Number(e.amount))));
+      const expense = days.map((d) => sum(entriesForDay(d.key).filter((e) => e.type === 'expense').map((e) => Number(e.amount))));
+      drawChart(els.overviewChart, { labels, datasets: [income, expense], colors: ['#0ea35f', '#d85b54'] });
+    } else {
+      const months = lastNMonths(6);
+      const labels = months.map((m) => m.label);
+      const income = months.map((m) => sum(state.entries.filter((e) => e.date && e.date.startsWith(m.key) && e.type === 'income').map((e) => Number(e.amount))));
+      const expense = months.map((m) => sum(state.entries.filter((e) => e.date && e.date.startsWith(m.key) && e.type === 'expense').map((e) => Number(e.amount))));
+      drawChart(els.overviewChart, { labels, datasets: [income, expense], colors: ['#0ea35f', '#d85b54'] });
+    }
+  }
+
+  function drawChart(canvas, config) {
+    const ctx = canvas.getContext('2d');
+    const ratio = window.devicePixelRatio || 1;
+    const width = canvas.clientWidth || 320;
+    const height = Number(canvas.getAttribute('height')) || 180;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const style = getComputedStyle(document.documentElement);
+    const axisColor = style.getPropertyValue('--muted').trim() || '#73767f';
+    const lineColor = style.getPropertyValue('--line').trim() || '#e8e8ee';
+    const textColor = style.getPropertyValue('--text').trim() || '#131418';
+
+    const labels = config.labels;
+    const datasets = config.datasets;
+    const maxVal = Math.max(1, ...datasets.flat());
+    const pad = { top: 14, right: 8, bottom: 28, left: 34 };
+    const chartW = width - pad.left - pad.right;
+    const chartH = height - pad.top - pad.bottom;
+    const groupW = chartW / labels.length;
+    const barW = Math.min(18, groupW * 0.28);
+
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= 3; i += 1) {
+      const y = pad.top + (chartH / 3) * i;
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(width - pad.right, y);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = axisColor;
+    ctx.font = '11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 3; i += 1) {
+      const val = Math.round(maxVal - (maxVal / 3) * i);
+      ctx.fillText(shortCurrency(val), pad.left - 6, pad.top + (chartH / 3) * i + 4);
+    }
+
+    labels.forEach((label, idx) => {
+      const baseX = pad.left + idx * groupW + groupW / 2;
+      const incomeH = (datasets[0][idx] / maxVal) * chartH;
+      const expenseH = (datasets[1][idx] / maxVal) * chartH;
+      roundBar(ctx, baseX - barW - 2, pad.top + chartH - incomeH, barW, incomeH, config.colors[0]);
+      roundBar(ctx, baseX + 2, pad.top + chartH - expenseH, barW, expenseH, config.colors[1]);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = textColor;
+      ctx.fillText(label, baseX, height - 9);
+    });
+  }
+
+  function saveEntryFromForm(event) {
+    event.preventDefault();
+    const id = els.entryId.value || newId();
+    const title = els.entryTitle.value.trim();
+    const amount = Number(els.entryAmount.value);
+    const type = els.entryType.value;
+    const date = els.entryDate.value;
+    if (!title) return toast('Add a title for the entry.');
+    if (!Number.isFinite(amount) || amount <= 0) return toast('Enter an amount above zero.');
+    if (!date) return toast('Choose a date.');
+
+    const entry = {
+      id,
+      title,
+      type,
+      amount: roundMoney(amount),
+      category: els.entryCategory.value.trim(),
+      date,
+      note: els.entryNote.value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+
+    const index = state.entries.findIndex((item) => item.id === id);
+    if (index >= 0) state.entries[index] = { ...state.entries[index], ...entry };
+    else state.entries.push({ ...entry, createdAt: new Date().toISOString() });
+
+    saveState();
+    clearEntryForm();
+    renderAll();
+    showView('money');
+    toast(index >= 0 ? 'Entry updated.' : 'Entry added.');
+  }
+
+  function editEntry(id) {
+    const entry = state.entries.find((item) => item.id === id);
+    if (!entry) return;
+    showView('money');
+    openForm(els.moneyForm);
+    els.entryId.value = entry.id;
+    els.entryTitle.value = entry.title;
+    els.entryType.value = entry.type;
+    els.entryAmount.value = entry.amount;
+    els.entryCategory.value = entry.category || '';
+    els.entryDate.value = entry.date;
+    els.entryNote.value = entry.note || '';
+    els.entrySaveBtn.textContent = 'Save Changes';
+    els.entryCancelBtn.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteEntry(id) {
+    const entry = state.entries.find((item) => item.id === id);
+    if (!entry) return;
+    if (!confirm(`Delete "${entry.title}"?`)) return;
+    state.entries = state.entries.filter((item) => item.id !== id);
+    saveState();
+    renderAll();
+    toast('Entry deleted.');
+  }
+
+  function clearEntryForm() {
+    els.entryId.value = '';
+    els.entryTitle.value = '';
+    els.entryType.value = 'income';
+    els.entryAmount.value = '';
+    els.entryCategory.value = '';
+    els.entryDate.value = isoDate(new Date());
+    els.entryNote.value = '';
+    els.entrySaveBtn.textContent = 'Save Entry';
+    els.entryCancelBtn.classList.add('hidden');
+    closeForm(els.moneyForm);
+  }
+
+  function saveShiftFromForm(event) {
+    event.preventDefault();
+    const id = els.shiftId.value || newId();
+    const title = els.shiftTitle.value.trim();
+    const start = els.shiftStart.value;
+    const end = els.shiftEnd.value;
+    const rate = els.shiftRate.value === '' ? 0 : Number(els.shiftRate.value);
+
+    if (!title) return toast('Add a title for the shift.');
+    if (!start || !end) return toast('Choose start and finish times.');
+    if (new Date(end) <= new Date(start)) return toast('Finish time must be after start time.');
+    if (!Number.isFinite(rate) || rate < 0) return toast('Hourly rate cannot be negative.');
+
+    const shift = {
+      id,
+      title,
+      location: els.shiftLocation.value.trim(),
+      start,
+      end,
+      rate: roundMoney(rate),
+      done: els.shiftDone.checked,
+      note: els.shiftNote.value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+
+    const index = state.shifts.findIndex((item) => item.id === id);
+    if (index >= 0) state.shifts[index] = { ...state.shifts[index], ...shift };
+    else state.shifts.push({ ...shift, createdAt: new Date().toISOString() });
+
+    saveState();
+    clearShiftForm();
+    selectedDate = isoDate(new Date(start));
+    monthCursor = firstOfMonth(new Date(start));
+    renderAll();
+    showView('shifts');
+    toast(index >= 0 ? 'Shift updated.' : 'Shift added.');
+  }
+
+  function editShift(id) {
+    const shift = state.shifts.find((item) => item.id === id);
+    if (!shift) return;
+    showView('shifts');
+    openForm(els.shiftForm);
+    els.shiftId.value = shift.id;
+    els.shiftTitle.value = shift.title;
+    els.shiftLocation.value = shift.location || '';
+    els.shiftStart.value = shift.start;
+    els.shiftEnd.value = shift.end;
+    els.shiftRate.value = shift.rate || '';
+    els.shiftDone.checked = Boolean(shift.done);
+    els.shiftNote.value = shift.note || '';
+    els.shiftSaveBtn.textContent = 'Save Changes';
+    els.shiftCancelBtn.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteShift(id) {
+    const shift = state.shifts.find((item) => item.id === id);
+    if (!shift) return;
+    if (!confirm(`Delete "${shift.title}"?`)) return;
+    state.shifts = state.shifts.filter((item) => item.id !== id);
+    saveState();
+    renderAll();
+    toast('Shift deleted.');
+  }
+
+  function toggleShift(id) {
+    const shift = state.shifts.find((item) => item.id === id);
+    if (!shift) return;
+    shift.done = !shift.done;
+    shift.updatedAt = new Date().toISOString();
+    saveState();
+    renderAll();
+    toast(shift.done ? 'Shift marked done.' : 'Shift marked not done.');
+  }
+
+  function createIncomeFromShift(id) {
+    const shift = state.shifts.find((item) => item.id === id);
+    if (!shift) return;
+    const amount = roundMoney(shiftHours(shift) * Number(shift.rate || 0));
+    if (amount <= 0) return toast('No hourly rate set for this shift.');
+    const existing = state.entries.some((entry) => entry.shiftId === id);
+    if (existing && !confirm('Income already added for this shift. Add it again?')) return;
+    state.entries.push({
+      id: newId(),
+      shiftId: id,
+      title: `${shift.title} pay`,
+      type: 'income',
+      amount,
+      category: 'Shift',
+      date: isoDate(new Date(shift.end)),
+      note: `Added from shift ${formatTime(shift.start)}–${formatTime(shift.end)}`,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    });
+    saveState();
+    renderAll();
+    toast('Shift income added.');
+  }
+
+  function clearShiftForm() {
+    els.shiftId.value = '';
+    els.shiftTitle.value = '';
+    els.shiftLocation.value = '';
+    const start = new Date();
+    start.setMinutes(0, 0, 0);
+    els.shiftStart.value = toDateTimeLocal(start);
+    els.shiftEnd.value = toDateTimeLocal(new Date(start.getTime() + 4 * 3600000));
+    els.shiftRate.value = '';
+    els.shiftDone.checked = false;
+    els.shiftNote.value = '';
+    els.shiftSaveBtn.textContent = 'Save Shift';
+    els.shiftCancelBtn.classList.add('hidden');
+    closeForm(els.shiftForm);
+  }
+
+  function toggleForm(form) {
+    form.classList.toggle('collapsed');
+  }
+  function openForm(form) { form.classList.remove('collapsed'); }
+  function closeForm(form) { form.classList.add('collapsed'); }
+
+  function exportBackup() {
+    const data = {
+      app: 'MoneyShift Tracker',
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      ...state
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `moneyshift-backup-${isoDate(new Date())}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast('Backup exported.');
+  }
+
+  function importBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!Array.isArray(data.entries) || !Array.isArray(data.shifts)) throw new Error('Invalid backup');
+        if (!confirm('Import this backup? It will replace current data.')) return;
+        state.settings = {
+          currency: 'EUR',
+          theme: 'light',
+          monthlyGoal: 4000,
+          profileName: 'My Wallet',
+          payday: 'Friday',
+          ...(data.settings || {})
+        };
+        state.entries = data.entries;
+        state.shifts = data.shifts;
+        saveState();
+        renderAll();
+        toast('Backup imported.');
+      } catch (error) {
+        console.error(error);
+        toast('That backup file could not be imported.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearAllData() {
+    const answer = prompt('Type DELETE to clear all data.');
+    if (answer !== 'DELETE') return;
+    state.entries = [];
+    state.shifts = [];
+    saveState();
+    clearEntryForm();
+    clearShiftForm();
+    renderAll();
+    toast('All data cleared.');
+  }
+
+  function getMoneyTotals() {
+    const allIncome = sum(state.entries.filter((e) => e.type === 'income').map((e) => Number(e.amount)));
+    const allExpense = sum(state.entries.filter((e) => e.type === 'expense').map((e) => Number(e.amount)));
+    const thisWeekRange = weekRange(new Date());
+    const thisMonth = isoMonth(new Date());
+    const weekEntries = entriesForRange(thisWeekRange.start, thisWeekRange.end);
+    const monthEntries = state.entries.filter((e) => e.date && e.date.startsWith(thisMonth));
+    return {
+      balance: allIncome - allExpense,
+      weekIncome: sum(weekEntries.filter((e) => e.type === 'income').map((e) => Number(e.amount))),
+      weekExpense: sum(weekEntries.filter((e) => e.type === 'expense').map((e) => Number(e.amount))),
+      monthIncome: sum(monthEntries.filter((e) => e.type === 'income').map((e) => Number(e.amount))),
+      monthExpense: sum(monthEntries.filter((e) => e.type === 'expense').map((e) => Number(e.amount)))
+    };
+  }
+
+  function getPaydaySummary() {
+    const unpaidDone = state.shifts.filter((shift) => shift.done && Number(shift.rate || 0) > 0 && !state.entries.some((entry) => entry.shiftId === shift.id));
+    const amount = sum(unpaidDone.map((shift) => shiftHours(shift) * Number(shift.rate || 0)));
+    if (!unpaidDone.length) {
+      const nextDay = nextWeekdayDate(state.settings.payday, new Date());
+      return { amount: 0, label: `Next ${state.settings.payday}: ${formatDate(isoDate(nextDay), { weekday: 'short', day: 'numeric', month: 'short' })}` };
+    }
+    const nextDay = nextWeekdayDate(state.settings.payday, new Date());
+    return { amount, label: `${unpaidDone.length} shift${unpaidDone.length === 1 ? '' : 's'} waiting · ${formatDate(isoDate(nextDay), { weekday: 'short', day: 'numeric', month: 'short' })}` };
+  }
+
+  function entryCardHtml(entry, compact) {
+    const icon = categoryIcon(entry.category || entry.title, entry.type);
+    const sign = entry.type === 'income' ? '+' : '-';
+    const note = entry.note ? `<p class="entry-sub" style="margin-top:6px;">${escapeHtml(entry.note)}</p>` : '';
+    const actions = compact ? '' : `
+      <div class="inline-actions">
+        <button type="button" data-entry-action="edit" data-id="${entry.id}">Edit</button>
+        <button type="button" class="mini-action danger" data-entry-action="delete" data-id="${entry.id}">Delete</button>
+      </div>`;
+
+    return `
+      <article class="entry-card">
+        <div class="entry-row">
+          <div class="entry-left">
+            <div class="category-icon">${icon}</div>
+            <div>
+              <p class="entry-title">${escapeHtml(entry.title)}</p>
+              <p class="entry-sub">${escapeHtml(entry.category || 'Manual Entry')}</p>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-amount ${entry.type}">${sign}${money(entry.amount)}</div>
+            <div class="entry-sub">${relativeDate(entry.date)}</div>
+          </div>
+        </div>
+        ${note}
+        ${actions}
+      </article>`;
+  }
+
+  function smallShiftPreviewHtml(shift) {
+    const status = shift.done ? 'Done' : 'Upcoming';
+    return `
+      <article class="entry-card">
+        <div class="entry-row">
+          <div class="entry-left">
+            <div class="category-icon">🗓️</div>
+            <div>
+              <p class="entry-title">${escapeHtml(shift.title)}</p>
+              <p class="entry-sub">${formatDate(isoDate(new Date(shift.start)), { weekday: 'short', day: 'numeric', month: 'short' })} · ${formatTime(shift.start)}–${formatTime(shift.end)}</p>
+            </div>
+          </div>
+          <div class="entry-right">
+            <div class="mini-pill ${shift.done ? 'status-done' : 'status-upcoming'}">${status}</div>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function selectedDayShiftHtml(shift) {
+    const date = new Date(shift.start);
+    const status = shift.done ? 'Done' : 'Upcoming';
+    const payAction = shift.done && Number(shift.rate || 0) > 0 ? `<button type="button" data-shift-action="pay" data-id="${shift.id}">Add income</button>` : '';
+
+    return `
+      <article class="shift-card-wrap">
+        <div class="day-shift-card">
+          <div class="day-shift-date">
+            <div class="day">${new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(date)}</div>
+            <div class="num">${date.getDate()}</div>
+            <div class="month">${new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date)}</div>
+          </div>
+          <div class="day-shift-main">
+            <div class="time">${formatTime(shift.start)} – ${formatTime(shift.end)}</div>
+            <div class="role">${escapeHtml(shift.title)}</div>
+            <div class="entry-sub">${shift.location ? `📍 ${escapeHtml(shift.location)}` : 'No location'} · ${formatHoursShort(shiftHours(shift))}</div>
+            ${shift.note ? `<div class="entry-sub" style="margin-top:4px;">${escapeHtml(shift.note)}</div>` : ''}
+          </div>
+          <div class="day-shift-side">
+            <div class="mini-pill ${shift.done ? 'status-done' : 'status-upcoming'}">${status}</div>
+            ${Number(shift.rate || 0) > 0 ? `<div class="entry-sub">${money(shiftHours(shift) * Number(shift.rate || 0))}</div>` : ''}
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button type="button" data-shift-action="toggle" data-id="${shift.id}">${shift.done ? 'Mark not done' : 'Mark done'}</button>
+          <button type="button" data-shift-action="edit" data-id="${shift.id}">Edit</button>
+          ${payAction}
+          <button type="button" class="mini-action danger" data-shift-action="delete" data-id="${shift.id}">Delete</button>
+        </div>
+      </article>`;
+  }
+
+  function categoryIcon(text, type) {
+    const value = String(text || '').toLowerCase();
+    if (type === 'income' || value.includes('pay') || value.includes('salary') || value.includes('work')) return '💸';
+    if (value.includes('food') || value.includes('grocer') || value.includes('dinner') || value.includes('lunch') || value.includes('coffee')) return '🍔';
+    if (value.includes('fuel') || value.includes('travel') || value.includes('bus') || value.includes('train')) return '🚗';
+    if (value.includes('shop') || value.includes('clothes')) return '🛍️';
+    if (value.includes('rent') || value.includes('bill') || value.includes('home')) return '🏠';
+    if (value.includes('shift')) return '🗓️';
+    return type === 'income' ? '⬇️' : '⬆️';
+  }
+
+  function sortedEntries() {
+    return [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  }
+
+  function entriesForDay(dayKey) {
+    return state.entries.filter((e) => e.date === dayKey);
+  }
+
+  function entriesForRange(start, end) {
+    return state.entries.filter((entry) => {
+      if (!entry.date) return false;
+      const date = new Date(`${entry.date}T12:00:00`);
+      return date >= start && date < end;
+    });
+  }
+
+  function weekRange(date) {
+    const start = startOfWeek(date);
+    return { start, end: addDays(start, 7) };
+  }
+
+  function lastNDays(count) {
+    const out = [];
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const d = addDays(new Date(), -i);
+      out.push({ key: isoDate(d), label: new Intl.DateTimeFormat(undefined, { weekday: 'narrow' }).format(d) });
+    }
+    return out;
+  }
+
+  function lastNMonths(count) {
+    const out = [];
+    const current = firstOfMonth(new Date());
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const d = addMonths(current, -i);
+      out.push({ key: isoMonth(d), label: new Intl.DateTimeFormat(undefined, { month: 'short' }).format(d) });
+    }
+    return out;
+  }
+
+  function lastNWeeks(count) {
+    const out = [];
+    const currentStart = startOfWeek(new Date());
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const start = addDays(currentStart, -i * 7);
+      const end = addDays(start, 7);
+      out.push({ start, end, label: `${new Intl.DateTimeFormat(undefined, { day: 'numeric' }).format(start)}` });
+    }
+    return out;
+  }
+
+  function monthGridDates(baseDate) {
+    const first = firstOfMonth(baseDate);
+    const offset = (first.getDay() + 6) % 7;
+    const gridStart = addDays(first, -offset);
+    return Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
+  }
+
+  function nextWeekdayDate(weekdayName, fromDate) {
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const target = days.indexOf(weekdayName);
+    const date = new Date(fromDate);
+    date.setHours(12, 0, 0, 0);
+    while (date.getDay() !== target) date.setDate(date.getDate() + 1);
+    return date;
+  }
+
+  function money(value) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: state.settings.currency }).format(Number(value || 0));
+    } catch {
+      return `${state.settings.currency} ${Number(value || 0).toFixed(2)}`;
+    }
+  }
+
+  function shortCurrency(value) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: 'currency', currency: state.settings.currency, notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
+    } catch {
+      return Number(value || 0).toFixed(0);
+    }
+  }
+
+  function shortDay(day) {
+    return String(day || '').slice(0, 3);
+  }
+
+  function relativeDate(dateStr) {
+    if (!dateStr) return '';
+    const target = new Date(`${dateStr}T12:00:00`);
+    const today = new Date();
+    target.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+    const diff = Math.round((today - target) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return formatDate(dateStr, { day: 'numeric', month: 'short' });
+  }
+
+  function formatDate(dateStr, options = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) {
+    const date = dateStr instanceof Date ? dateStr : dateStr.includes('T') ? new Date(dateStr) : new Date(`${dateStr}T12:00:00`);
+    return new Intl.DateTimeFormat(undefined, options).format(date);
+  }
+
+  function formatTime(dateStr) {
+    return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(dateStr));
+  }
+
+  function formatHours(hours) {
+    const totalMinutes = Math.round(Number(hours || 0) * 60);
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+    return `${h}h ${m}m`;
+  }
+
+  function formatHoursShort(hours) {
+    const value = Number(hours || 0);
+    return `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(1)}h`;
+  }
+
+  function startOfWeek(date) {
+    const d = new Date(date);
+    d.setHours(0, 0, 0, 0);
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return d;
+  }
+
+  function firstOfMonth(date) {
+    const d = new Date(date);
+    d.setDate(1);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function addDays(date, days) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function addMonths(date, months) {
+    return new Date(date.getFullYear(), date.getMonth() + months, 1);
+  }
+
+  function startOfToday() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function isoDate(date) {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function isoMonth(date) {
+    const d = new Date(date);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function toDateTimeLocal(date) {
+    const d = new Date(date);
+    return `${isoDate(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function shiftHours(shift) {
+    return Math.max(0, (new Date(shift.end) - new Date(shift.start)) / 3600000);
+  }
+
+  function roundMoney(value) {
+    return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+  }
+
+  function sum(values) {
+    return values.reduce((total, value) => total + Number(value || 0), 0);
+  }
+
+  function newId() {
+    return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  }
+
+  function roundBar(ctx, x, y, width, height, color) {
+    if (height <= 0) return;
+    const radius = Math.min(8, width / 2, height / 2);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height);
+    ctx.lineTo(x, y + height);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#039;');
+  }
+
+  let toastTimer = null;
+  function toast(message) {
+    clearTimeout(toastTimer);
+    els.toast.textContent = message;
+    els.toast.classList.add('show');
+    toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+  }
+})();
+
+  </script>
+</body>
+</html>
